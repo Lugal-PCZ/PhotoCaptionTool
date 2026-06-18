@@ -229,12 +229,7 @@ def annotate_photos() -> None:
         main()
     output_dir = Path(images_directory) / "Annotated Photos"
     if output_dir.is_dir():
-        if (
-            input(
-                f"“{output_dir}” already exists. Type “Y” to overwrite it.\n> "
-            ).upper()
-            != "Y"
-        ):
+        if input(f"“{output_dir}” already exists. Type “Y” to overwrite it.\n> ").upper() != "Y":
             main()
         else:
             shutil.rmtree(output_dir)
@@ -324,11 +319,7 @@ def create_csv() -> None:
     if not all_images_exif_data:
         main()
     csv_file = Path(images_directory) / "Photo Log.csv"
-    if (
-        csv_file.is_file()
-        and input(f"“{csv_file}” already exists. Type “Y” to overwrite it.\n> ").upper()
-        != "Y"
-    ):
+    if csv_file.is_file() and input(f"“{csv_file}” already exists. Type “Y” to overwrite it.\n> ").upper() != "Y":
         main()
     data_for_csv = []
     errors = []
@@ -350,20 +341,12 @@ def create_csv() -> None:
                     photographer.append(all_images_exif_data[each_image]["creator"])
                 image_data["Photographer"] = ", ".join(photographer)
             thedate = ""
-            thedate = (
-                all_images_exif_data[each_image]["datetimeoriginal"]
-                .split(" ")[0]
-                .replace(":", "-")
-            )
+            thedate = all_images_exif_data[each_image]["datetimeoriginal"].split(" ")[0].replace(":", "-")
             thetime = ""
             thetime = all_images_exif_data[each_image]["datetimeoriginal"].split(" ")[1]
             image_data["Timestamp"] = f"{thedate} {thetime}"
-            image_data["GPS Coordinates"] = all_images_exif_data[each_image][
-                "gpsposition"
-            ]
-            image_data["Facing"] = _facing(
-                all_images_exif_data[each_image]["gpsimgdirection"]
-            )
+            image_data["GPS Coordinates"] = all_images_exif_data[each_image]["gpsposition"]
+            image_data["Facing"] = _facing(all_images_exif_data[each_image]["gpsimgdirection"])
             caption = ""
             # Photo taken with iOS Camera.app:
             if all_images_exif_data[each_image]["imagedescription"]:
@@ -375,15 +358,11 @@ def create_csv() -> None:
             image_data["Description"] = ""
             if caption.find(configs.get("DEFAULTS", "subjectdelimiter")) > 1:
                 image_data["Subject"] = _replace_invalid_filename_characters(
-                    caption.split(configs.get("DEFAULTS", "subjectdelimiter"))[
-                        0
-                    ].strip()
+                    caption.split(configs.get("DEFAULTS", "subjectdelimiter"))[0].strip()
                 )
                 image_data["Description"] = (
                     configs.get("DEFAULTS", "subjectdelimiter")
-                    .join(
-                        caption.split(configs.get("DEFAULTS", "subjectdelimiter"))[1:]
-                    )
+                    .join(caption.split(configs.get("DEFAULTS", "subjectdelimiter"))[1:])
                     .strip()
                 )
             else:
@@ -393,16 +372,14 @@ def create_csv() -> None:
             errors.append(each_image)
         data_for_csv.append(image_data)
         sequence += 1
-    with open(csv_file, "w", newline="") as f:
+    with open(csv_file, "w", encoding="utf-8", newline="") as f:
         csv_out = csv.DictWriter(f, fieldnames=headers)
         csv_out.writeheader()
         csv_out.writerows(data_for_csv)
     print("“Photo Log.csv” created.")
     if errors:
         print("\n")
-        print(
-            f"{highlight.red('NOTICE:')} The following photos had corrupted or incomplete EXIF data."
-        )
+        print(f"{highlight.red('NOTICE:')} The following photos had corrupted or incomplete EXIF data.")
         for each_error in errors:
             print(f"- {each_error}")
         print("\n")
@@ -414,11 +391,7 @@ def create_word_doc() -> None:
     if not csv_file.is_file():
         main()
     word_doc = Path(images_directory) / "Contact Sheet.docx"
-    if (
-        word_doc.is_file()
-        and input(f"“{word_doc}” already exists. Type “Y” to overwrite it.\n> ").upper()
-        != "Y"
-    ):
+    if word_doc.is_file() and input(f"“{word_doc}” already exists. Type “Y” to overwrite it.\n> ").upper() != "Y":
         main()
     # Create a new Word document on A4 paper
     document = Document()
@@ -485,9 +458,7 @@ def edit_configs() -> None:
         configs.set("DEFAULTS", "subjectdelimiter", subjectdelimiter)
 
     # photographer
-    print(
-        "Enter the name or initials of the photographer. Dash (-) to clear this setting."
-    )
+    print("Enter the name or initials of the photographer. Dash (-) to clear this setting.")
     photographer = input(f"[{configs.get('DEFAULTS', 'photographer')}] > ")
     if photographer:
         if photographer == "-":
@@ -516,9 +487,7 @@ def edit_configs() -> None:
     precision = input(f"[{configs.get('FACING', 'precision')}] > ").lower()
     if precision:
         while precision not in ["coarse", "fine", "precise"]:
-            print(
-                "Invalid option entered. Please enter either coarse, fine, or precise."
-            )
+            print("Invalid option entered. Please enter either coarse, fine, or precise.")
             precision = input(f"[{configs.get('FACING', 'precision')}] > ").lower()
             if not precision:
                 precision = configs.get("FACING", "precision")
@@ -545,9 +514,7 @@ def load_photos() -> None:
     global images_directory
     global all_images_exif_data
     all_images_exif_data = {}
-    images_directory = input(
-        "Enter the Images Folder (type the path or drag the folder onto here)\n> "
-    )
+    images_directory = input("Enter the Images Folder (type the path or drag the folder onto here)\n> ")
     if not images_directory:
         main()
     if images_directory[0] == "'" and images_directory[-1] == "'":
@@ -563,17 +530,13 @@ def load_photos() -> None:
     images = []
     items = Path(images_directory).glob("*.*")
     for each_item in items:
-        if each_item.name[0] != "." and re.match(
-            r"(.*\.jpe?g)|(.*\.heic)", each_item.name, flags=re.IGNORECASE
-        ):
+        if each_item.name[0] != "." and re.match(r"(.*\.jpe?g)|(.*\.heic)", each_item.name, flags=re.IGNORECASE):
             images.append(each_item.name)
             images.sort()
     if len(images) == 0:
         images_directory = ""
         print("\n")
-        print(
-            f"{highlight.red('NOTICE:')} There were no valid JPEG images in the selected directory."
-        )
+        print(f"{highlight.red('NOTICE:')} There were no valid JPEG images in the selected directory.")
     else:
         bad_photos = []
         tags = [
@@ -624,12 +587,7 @@ def rename_photos() -> None:
         main()
     output_dir = Path(images_directory) / "Renamed Photos"
     if output_dir.is_dir():
-        if (
-            input(
-                f"“{output_dir}” already exists. Type “Y” to overwrite it.\n> "
-            ).upper()
-            != "Y"
-        ):
+        if input(f"“{output_dir}” already exists. Type “Y” to overwrite it.\n> ").upper() != "Y":
             main()
         else:
             shutil.rmtree(output_dir)
