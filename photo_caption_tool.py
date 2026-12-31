@@ -23,15 +23,18 @@ rotation = ["1", "8", "3", "6"]  # Rotation of images, as represented in EXIF
 valid_actions = []
 
 
-class highlight:
-    def red(thetext):
+class Highlight:
+    def red(self, thetext):
         return f"\033[31m{thetext}\033[0m"
 
-    def green(thetext):
+    def green(self, thetext):
         return f"\033[32m{thetext}\033[0m"
 
-    def bold(thetext):
+    def bold(self, thetext):
         return f"\033[1m{thetext}\033[0m"
+
+
+highlight = Highlight()
 
 
 def _build_new_caption(project, site, subject, description) -> str:
@@ -266,7 +269,7 @@ def annotate_photos() -> None:
                     else:
                         filename = f"{each_photo['Subject']} -- {filename}"
             elif configs.get("RENAMING", "format") == "2":
-                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}.jpg"
+                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}"
             filename = f"{filename}_Annotated.jpg"
             img.save(
                 Path(output_dir) / filename,
@@ -605,7 +608,7 @@ def rename_photos() -> None:
                     else:
                         filename = f"{each_photo['Subject']} -- {filename}"
             elif configs.get("RENAMING", "format") == "2":
-                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}.jpg"
+                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}"
             filename = f"{filename}.jpg"
             if each_photo["Photo"].split(".")[-1].upper() == "HEIC":
                 img = Image.open(Path(images_directory) / each_photo["Photo"])
@@ -649,7 +652,7 @@ def view_csv_file() -> None:
     try:
         os.startfile(thefile)
     except:
-        os.system(f'open "{thefile}"')
+        subprocess.run(["open", thefile])
     main()
 
 
@@ -658,13 +661,11 @@ def view_word_doc() -> None:
     try:
         os.startfile(thefile)
     except:
-        os.system(f'open "{thefile}"')
+        subprocess.run(["open", thefile])
     main()
 
 
 def main() -> None:
-    if platform.system() == "Windows":
-        os.system("highlight")
     _read_configs()
     action = ""
     while action not in valid_actions:
