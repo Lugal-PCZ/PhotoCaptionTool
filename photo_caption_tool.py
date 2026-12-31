@@ -266,7 +266,7 @@ def annotate_photos() -> None:
                     else:
                         filename = f"{each_photo['Subject']} -- {filename}"
             elif configs.get("RENAMING", "format") == "2":
-                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}.jpg"
+                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}"
             filename = f"{filename}_Annotated.jpg"
             img.save(
                 Path(output_dir) / filename,
@@ -605,7 +605,7 @@ def rename_photos() -> None:
                     else:
                         filename = f"{each_photo['Subject']} -- {filename}"
             elif configs.get("RENAMING", "format") == "2":
-                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}.jpg"
+                filename = f"{each_photo['Site']}_{each_photo['Subject']}_{each_photo['Sequence']}"
             filename = f"{filename}.jpg"
             if each_photo["Photo"].split(".")[-1].upper() == "HEIC":
                 img = Image.open(Path(images_directory) / each_photo["Photo"])
